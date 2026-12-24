@@ -1,3 +1,8 @@
-export default function Button({ children, ...props }) {
-  return <button {...props}>{children}</button>
+export default function Button({ children, className="", ...props }) {
+  return (
+    <button 
+      className={`inline-flex items-center justify-center font-medium transition-colors focus:outline-none ${className}`}
+  {...props}>
+    {children}
+    </button>)
 }

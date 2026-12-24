@@ -1,9 +1,10 @@
 import { useState } from "react"
+import { Trash2 } from "lucide-react"
 
 import KanbanTask from "./KanbanTask"
 import Button from "./ui/Button"
 
-export default function KanbanColumn({ column }) {
+export default function KanbanColumn({ column, onDeleteColumn }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
 
 
@@ -20,6 +21,13 @@ export default function KanbanColumn({ column }) {
                 {column.title}
               </h3>
             )}
+
+            {/* Delete button */}
+            <Button className="rounded-full text-red-600 hover:text-red-700 hover:bg-pink-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-600"
+              onClick={ ()=> onDeleteColumn(column.id)}
+            >
+              <Trash2 className="h-6 w-6 " />
+            </Button>
           </div>
         </div>
         {/* Droppable area for tasks */}
