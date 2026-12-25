@@ -3,16 +3,31 @@ import { useState } from "react"
 import KanbanTaskEditor from "./KanbanTaskEditor"
 import KanbanTaskViewer from "./KanbanTaskViewer"
 
-export default function KanbanTask({ task, index }) {
-  const [isEditing, setIsEdition] = useState(false)
+export default function KanbanTask({ task, index, onUpdate }) {
+  // Tracking whether the task is being edited
+  const [isEditing, setIsEditing] = useState(false)
+  // temporarily hold the task content while editing
+  const [tempContent, setTempContent] = useState(task.content)
+
+  //handle saving the updated content
+  const handleSave = () => {
+    onUpdate(task.id, tempContent)
+    setIsEditing(false)
+  }
+
+  // Cancel editing restore original
+  const handleCancel = () => {
+    setTempContent(task.content)
+    setIsEditing(false)
+  }
 
   return (
     <div className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-2 shadow-sm hover:shadow-md transition-all duration-200" >
       {/* Inner container to render task editor or task viewer */}
       <div>
         {isEditing ?
-        (<KanbanTaskEditor taskId={task.id} />) :
-        ( <KanbanTaskViewer content={task.content} createdAt={task.createdAt} /> )
+          (<KanbanTaskEditor taskId={task.id} tempContent={tempContent} setTempContent={setTempContent} onSave={handleSave} onCancel={handleCancel} />) :
+          (<KanbanTaskViewer content={task.content} createdAt={task.createdAt} onEdit={() => setIsEditing(true)} />)
         }
       </div>
     </div>

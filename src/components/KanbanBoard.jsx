@@ -66,6 +66,16 @@ export default function KanbanBoard() {
     setColumns( columns.filter( col => col.id !== columnId))
   }
 
+  // Update the title of a specific column
+  const updateColumnTitle = (columnId, newTitle) => {
+    setColumns(
+      columns.map( col => 
+        col.id === columnId ? {...col, title: newTitle} : col
+      )
+    )
+  }
+
+  // Add a new task
   const addTask = (columnId)=>{
     const newTask = {
       id: `task-${Date.now()}`,
@@ -79,12 +89,15 @@ export default function KanbanBoard() {
     )
   }
 
-  // Update the title of a specific column
-  const updateColumnTitle = (columnId, newTitle) => {
+  // update the content of specific task
+  const updateTask = (taskId, newContent) => {
     setColumns(
-      columns.map( col => 
-        col.id === columnId ? {...col, title: newTitle} : col
-      )
+      columns.map( col => ({
+        ...col,
+        tasks: col.tasks.map( task => task.id === taskId ? {...task, content: newContent } :
+          task
+        )
+      }))
     )
   }
 
@@ -94,7 +107,9 @@ export default function KanbanBoard() {
       {/* Horizontal scrollable container for columns */}
       <div className="flex gap-6 overflow-x-auto pb-6 px-6 w-full">
         {columns.map( column => (
-          <KanbanColumn key={column.id} column={column} onDeleteColumn={deleteColumn} onAddTask={addTask} onUpdateTitle={updateColumnTitle}/>
+          <KanbanColumn key={column.id} column={column} onDeleteColumn={deleteColumn} onAddTask={addTask} onUpdateTitle={updateColumnTitle}
+            onUpdateTask={updateTask}
+          />
         ))}
 
         {/* Add new column button */}

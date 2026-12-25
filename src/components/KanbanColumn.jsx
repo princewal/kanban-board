@@ -4,7 +4,7 @@ import { Trash2, Plus } from "lucide-react"
 import KanbanTask from "./KanbanTask"
 import Button from "./ui/Button"
 
-export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpdateTitle }) {
+export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpdateTitle, onUpdateTask }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
 
   //temporarily store colum title while editin
@@ -77,8 +77,9 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
         {/* Droppable area for tasks */}
         <div className="p-4 overflow-y-auto flex-1 min-h-0">
           <div className="space-y-3">
+            {/* Render each task */}
             {column.tasks.map ( ( task, index ) => (
-              <KanbanTask key={task.id} task={task} index={index} />
+              <KanbanTask key={task.id} task={task} index={index} onUpdate={onUpdateTask} />
             ))}
           </div>
         </div>
