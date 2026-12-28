@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import KanbanTaskEditor from "./KanbanTaskEditor"
 import KanbanTaskViewer from "./KanbanTaskViewer"
@@ -8,6 +8,19 @@ export default function KanbanTask({ task, index, onUpdate }) {
   const [isEditing, setIsEditing] = useState(false)
   // temporarily hold the task content while editing
   const [tempContent, setTempContent] = useState(task.content)
+
+  //Reference to the textarea DOM element for the auto-focusing
+  const textareaRef = useRef(null)
+
+  // focus and scroll to the end of the textarea when editing starts
+  useEffect(() => {
+    if (isEditing && textareaRef.current) {
+      const textarea = textareaRef.current
+      textarea.focus()
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length)
+      textarea.scrollTop = textarea.scrollHeight
+    }
+  }, [isEditing])
 
   //handle saving the updated content
   const handleSave = () => {
@@ -26,7 +39,7 @@ export default function KanbanTask({ task, index, onUpdate }) {
       {/* Inner container to render task editor or task viewer */}
       <div>
         {isEditing ?
-          (<KanbanTaskEditor taskId={task.id} tempContent={tempContent} setTempContent={setTempContent} onSave={handleSave} onCancel={handleCancel} />) :
+          (<KanbanTaskEditor taskId={task.id} tempContent={tempContent} setTempContent={setTempContent} onSave={handleSave} onCancel={handleCancel} textareaRef={textareaRef} />) :
           (<KanbanTaskViewer content={task.content} createdAt={task.createdAt} onEdit={() => setIsEditing(true)} />)
         }
       </div>

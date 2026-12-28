@@ -1,6 +1,6 @@
 import Button from "./ui/Button"
 
-export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, onSave, onCancel }) {
+export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, onSave, onCancel, textareaRef }) {
 
   //handle key events inside the textarea
   const handleKeyDown = (e) => {
@@ -11,6 +11,7 @@ export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, 
     <div className="space-y-2">
       {/* textarea for editing task content */}
       <textarea
+        ref={textareaRef}
         value={tempContent}
         onChange={e => setTempContent(e.target.value)}
         onKeyDown={handleKeyDown}
