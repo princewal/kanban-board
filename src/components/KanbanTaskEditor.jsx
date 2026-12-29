@@ -1,6 +1,7 @@
+import { Trash2 } from "lucide-react"
 import Button from "./ui/Button"
 
-export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, onSave, onCancel, textareaRef }) {
+export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, onSave, onCancel, textareaRef, onDelete }) {
 
   //handle key events inside the textarea
   const handleKeyDown = (e) => {
@@ -26,7 +27,11 @@ export default function KanbanTaskEditor({ taskId, tempContent, setTempContent, 
         Press <code>Ctrl+Enter</code> to save, <code>Esc</code> to cancel. {" "}
 
         {/* Delete button positioned inline */}
-
+        <Button className="p-1 h-6 w-6 rounded-full text-red-600 hover:text-red-700 hover:bg-pink-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-600 translate-y-[2px]"
+          onClick={() => onDelete(taskId)}
+        >
+          <Trash2 className="w-4 h-4" />
+        </Button>
       </p>
     </div>
   )

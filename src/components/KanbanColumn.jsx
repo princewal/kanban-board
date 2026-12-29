@@ -4,7 +4,7 @@ import { Trash2, Plus } from "lucide-react"
 import KanbanTask from "./KanbanTask"
 import Button from "./ui/Button"
 
-export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpdateTitle, onUpdateTask }) {
+export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpdateTitle, onUpdateTask, onDeleteTask }) {
   const [isEditingTitle, setIsEditingTitle] = useState(false)
 
   //temporarily store colum title while editin
@@ -24,8 +24,8 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
 
   // Allow keyboard interaction: Enter to save, Escape to cancel
   const handleKeyPress = (e) => {
-    if(e.key === "Enter") handleTitleSave()
-    if(e.key === "Escape") handleTitleCancel()
+    if (e.key === "Enter") handleTitleSave()
+    if (e.key === "Escape") handleTitleCancel()
   }
 
   return (
@@ -34,18 +34,18 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
         {/* Section header */}
         <div className="px-4 py-1 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-700">
           <div className="flex items-center justify-between mb-2 ">
-            { isEditingTitle ? (
-              <input type="text" 
+            {isEditingTitle ? (
+              <input type="text"
                 value={tempTitle}
-                onChange={ e => setTempTitle(e.target.value)}
+                onChange={e => setTempTitle(e.target.value)}
                 onBlur={handleTitleSave}
                 onKeyDown={handleKeyPress}
                 autoFocus
                 className="w-full text-lg font-semibold bg-transparent text-gray-800 dark:text-white focus:outline-none"
               />
             ) : (
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white cursor-pointer hover:text-blue-600 dark:hover:text-blue-500 transition-colors" 
-                onClick={ ()=> setIsEditingTitle(true)}
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white cursor-pointer hover:text-blue-600 dark:hover:text-blue-500 transition-colors"
+                onClick={() => setIsEditingTitle(true)}
               >
                 {column.title}
               </h3>
@@ -53,7 +53,7 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
 
             {/* Delete button */}
             <Button className="rounded-full text-red-600 hover:text-red-700 hover:bg-pink-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-600"
-              onClick={ ()=> onDeleteColumn(column.id)}
+              onClick={() => onDeleteColumn(column.id)}
             >
               <Trash2 className="h-6 w-6 " />
             </Button>
@@ -78,8 +78,8 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
         <div className="p-4 overflow-y-auto flex-1 min-h-0">
           <div className="space-y-3">
             {/* Render each task */}
-            {column.tasks.map ( ( task, index ) => (
-              <KanbanTask key={task.id} task={task} index={index} onUpdate={onUpdateTask} />
+            {column.tasks.map((task, index) => (
+              <KanbanTask key={task.id} task={task} index={index} onUpdate={onUpdateTask} onDelete={onDeleteTask} />
             ))}
           </div>
         </div>

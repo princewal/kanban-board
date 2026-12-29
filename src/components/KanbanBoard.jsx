@@ -1,4 +1,4 @@
-import {useState} from "react"
+import { useState } from "react"
 import { Plus } from "lucide-react"
 import KanbanColumn from "./KanbanColumn"
 import Button from "./ui/Button"
@@ -23,7 +23,7 @@ export default function KanbanBoard() {
         },
       ]
     },
-     {
+    {
       id: "in-progress",
       title: "In Progress",
       tasks: [
@@ -51,39 +51,39 @@ export default function KanbanBoard() {
 
   const [columns, setColumns] = useState(defaultColumns)
 
-  const  addColumn = () => {
+  const addColumn = () => {
     setColumns([
       ...columns,
-      { 
+      {
         id: `column-${Date.now()}`,
-        title: "New Column", 
+        title: "New Column",
         tasks: []
       }
     ])
   }
 
-  const deleteColumn = (columnId)=> {
-    setColumns( columns.filter( col => col.id !== columnId))
+  const deleteColumn = (columnId) => {
+    setColumns(columns.filter(col => col.id !== columnId))
   }
 
   // Update the title of a specific column
   const updateColumnTitle = (columnId, newTitle) => {
     setColumns(
-      columns.map( col => 
-        col.id === columnId ? {...col, title: newTitle} : col
+      columns.map(col =>
+        col.id === columnId ? { ...col, title: newTitle } : col
       )
     )
   }
 
   // Add a new task
-  const addTask = (columnId)=>{
+  const addTask = (columnId) => {
     const newTask = {
       id: `task-${Date.now()}`,
       content: "New task",
       createdAt: new Date(),
     }
     setColumns(
-      columns.map( col => col.id === columnId ? {...col, tasks:[...col.tasks, newTask]} : col
+      columns.map(col => col.id === columnId ? { ...col, tasks: [...col.tasks, newTask] } : col
 
       )
     )
@@ -92,11 +92,20 @@ export default function KanbanBoard() {
   // update the content of specific task
   const updateTask = (taskId, newContent) => {
     setColumns(
-      columns.map( col => ({
+      columns.map(col => ({
         ...col,
-        tasks: col.tasks.map( task => task.id === taskId ? {...task, content: newContent } :
+        tasks: col.tasks.map(task => task.id === taskId ? { ...task, content: newContent } :
           task
         )
+      }))
+    )
+  }
+
+  // Delete task by ID
+  const deleteTask = (taskId) => {
+    setColumns(
+      columns.map((col) => ({
+        tasks: col.tasks.filter(task => task.id !== taskId)
       }))
     )
   }
@@ -106,9 +115,9 @@ export default function KanbanBoard() {
     <div className="w-full min-h-screen bg-gray dark:bg-gray-900 tranistion-colors">
       {/* Horizontal scrollable container for columns */}
       <div className="flex gap-6 overflow-x-auto pb-6 px-6 w-full">
-        {columns.map( column => (
+        {columns.map(column => (
           <KanbanColumn key={column.id} column={column} onDeleteColumn={deleteColumn} onAddTask={addTask} onUpdateTitle={updateColumnTitle}
-            onUpdateTask={updateTask}
+            onUpdateTask={updateTask} onDeleteTask={deleteTask}
           />
         ))}
 
@@ -121,7 +130,7 @@ export default function KanbanBoard() {
             Add Column
           </Button>
         </div>
-      </div>    
+      </div>
     </div>
-    )
+  )
 }

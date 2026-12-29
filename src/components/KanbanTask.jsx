@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import KanbanTaskEditor from "./KanbanTaskEditor"
 import KanbanTaskViewer from "./KanbanTaskViewer"
 
-export default function KanbanTask({ task, index, onUpdate }) {
+export default function KanbanTask({ task, index, onUpdate, onDelete }) {
   // Tracking whether the task is being edited
   const [isEditing, setIsEditing] = useState(false)
   // temporarily hold the task content while editing
@@ -37,10 +37,14 @@ export default function KanbanTask({ task, index, onUpdate }) {
   return (
     <div className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-2 shadow-sm hover:shadow-md transition-all duration-200" >
       {/* Inner container to render task editor or task viewer */}
-      <div>
+      <div className="relative">
         {isEditing ?
-          (<KanbanTaskEditor taskId={task.id} tempContent={tempContent} setTempContent={setTempContent} onSave={handleSave} onCancel={handleCancel} textareaRef={textareaRef} />) :
-          (<KanbanTaskViewer content={task.content} createdAt={task.createdAt} onEdit={() => setIsEditing(true)} />)
+          (<KanbanTaskEditor taskId={task.id} tempContent={tempContent} setTempContent={setTempContent} onSave={handleSave} onCancel={handleCancel} onDelete={onDelete}
+            textareaRef={textareaRef}
+          />) :
+          (<KanbanTaskViewer content={task.content} createdAt={task.createdAt} onEdit={() => setIsEditing(true)}
+            onDelete={() => onDelete(task.id)}
+          />)
         }
       </div>
     </div>
