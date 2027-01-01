@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Plus } from "lucide-react"
+import { DragDropContext } from "@hello-pangea/dnd"
 import KanbanColumn from "./KanbanColumn"
 import Button from "./ui/Button"
 
@@ -110,27 +111,89 @@ export default function KanbanBoard() {
     )
   }
 
+  //handle logic when a task is dragged and dropped
+  const handleDragEnd = (result) => {
+    // Destruture source and destination from the drag "result" object
+    const { destination, source } = result
+
+    // Ignore the drop if there is no valid destination or dropped back to same location
+    if (!destination && destination.index === source.index) return
+
+    //find the column object for the source of the drag
+    const sourceColumn = columns.find(col => col.id === source.droppableId)
+
+    //find the column object for destinaton of the drag
+    const destColumn = columns.find(col => col.id === destination.droppableId)
+
+    // If either column is not found do nothing
+    if (!sourceColumn || !destColumn) return
+
+    // Create a shallow copy of the soure column's tasks to avoid direct mutation
+    const sourceTasks = [...sourceColumn.tasks]
+
+    // Remove the task from the sourceTasks array using the index
+    const [movedTask] = sourceTasks.splice(source.index, 1)
+
+    // If the task is moved within the same column (re-ordering)
+    if (sourceColumn === destColumn) {
+      // Insert the task at the new position within the same task array
+      sourceTasks.splice(destination.index, 0, movedTask)
+
+      //update the columns state with the modified columns
+      setColumns(
+        columns.map((col) =>
+          col.id === sourceColumn.id ? { ...col, tasks: sourceTasks } : col
+        )
+      )
+    } else {
+      // if a task is moved to a different column
+
+      //create a shallow copy of the destination columns tasks
+      const destTasks = [...destColumn.tasks]
+
+      //insert the moved task into the destinaton at the target index
+      destTasks.splice(destination.index, 0, movedTask)
+
+      // update both the source and destination columns in the state
+      setColumns(
+        columns.map((col) => {
+          // update the source column
+          if (col.id === sourceColumn.id) return { ...col, tasks: sourceTasks }
+          //update destination column
+          if (col.id === destColumn.id) return { ...col, tasks: destTasks }
+          //unchanged columns
+          return col
+        })
+      )
+    }
+
+  }
+
   return (
     // Full screen flex container with light/dark theme support
     <div className="w-full min-h-screen bg-gray dark:bg-gray-900 tranistion-colors">
-      {/* Horizontal scrollable container for columns */}
-      <div className="flex gap-6 overflow-x-auto pb-6 px-6 w-full">
-        {columns.map(column => (
-          <KanbanColumn key={column.id} column={column} onDeleteColumn={deleteColumn} onAddTask={addTask} onUpdateTitle={updateColumnTitle}
-            onUpdateTask={updateTask} onDeleteTask={deleteTask}
-          />
-        ))}
+      {/* Wrap everything in DragDropContext to enable drag and drop */}
+      <DragDropContext onDragEnd={handleDragEnd}>
 
-        {/* Add new column button */}
-        <div className="flex-shrink-0">
-          <Button className="h-12 px-6 rounded-md bg-white/50 dark:bg-gray-700 dark:text-white hover:bg-white/80 dark:hover:bg-gray-600 border-dashed border-2 border-gray-300 dark:border-gray-500 hover:border-gray-400 transition-all duration-200"
-            onClick={addColumn}
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Add Column
-          </Button>
+        {/* Horizontal scrollable container for columns */}
+        <div className="flex gap-6 overflow-x-auto pb-6 px-6 w-full">
+          {columns.map(column => (
+            <KanbanColumn key={column.id} column={column} onDeleteColumn={deleteColumn} onAddTask={addTask} onUpdateTitle={updateColumnTitle}
+              onUpdateTask={updateTask} onDeleteTask={deleteTask}
+            />
+          ))}
+
+          {/* Add new column button */}
+          <div className="flex-shrink-0">
+            <Button className="h-12 px-6 rounded-md bg-white/50 dark:bg-gray-700 dark:text-white hover:bg-white/80 dark:hover:bg-gray-600 border-dashed border-2 border-gray-300 dark:border-gray-500 hover:border-gray-400 transition-all duration-200"
+              onClick={addColumn}
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Add Column
+            </Button>
+          </div>
         </div>
-      </div>
+      </DragDropContext>
     </div>
   )
 }

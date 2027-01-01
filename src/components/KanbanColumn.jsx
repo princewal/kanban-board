@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { Trash2, Plus } from "lucide-react"
+import { Droppable } from "@hello-pangea/dnd"
 
 import KanbanTask from "./KanbanTask"
 import Button from "./ui/Button"
@@ -74,15 +75,23 @@ export default function KanbanColumn({ column, onDeleteColumn, onAddTask, onUpda
             </Button>
           </div>
         </div>
-        {/* Droppable area for tasks */}
-        <div className="p-4 overflow-y-auto flex-1 min-h-0">
-          <div className="space-y-3">
-            {/* Render each task */}
-            {column.tasks.map((task, index) => (
-              <KanbanTask key={task.id} task={task} index={index} onUpdate={onUpdateTask} onDelete={onDeleteTask} />
-            ))}
-          </div>
-        </div>
+        {/* Droppable area for tasks using drag and drop */}
+        <Droppable droppableId={column.id}>
+          {(provided, snapshot) => (
+            <div ref={provided.innerRef}
+              {...provided.droppableProps}
+              className={`p-4 overflow-y-auto flex-1 min-h-0 ${snapshot.isDraggingOver ? "bg-blue-50 dark:bg-blue-500" : ""
+                }`}
+            >
+              <div className="space-y-3">
+                {/* Render each task */}
+                {column.tasks.map((task, index) => (
+                  <KanbanTask key={task.id} task={task} index={index} onUpdate={onUpdateTask} onDelete={onDeleteTask} />
+                ))}
+              </div>
+            </div>
+          )}
+        </Droppable>
       </div>
     </div>
   )
